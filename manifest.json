@@ -1,0 +1,10 @@
+{
+  "Name": "Polyculture Tracker",
+  "Author": "alvesgu",
+  "Version": "1.0.0",
+  "Description": "Highlights crops you have shipped 15 or more of in the Collections menu.",
+  "UniqueID": "alvesgu.PolycultureTracker",
+  "EntryDll": "PolycultureTracker.dll",
+  "MinimumApiVersion": "4.0.0",
+  "UpdateKeys": []
+}
