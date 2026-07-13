@@ -58,8 +58,8 @@ Settings are saved to `Mods/PolycultureTracker/config.json`. With Generic Mod Co
 
 ## Compatibility
 
-- **Multiplayer:** works correctly in both split-screen co-op and online. Each player's shipped count (`Game1.player.basicShipped`) is tracked individually, so indicators reflect the current player's progress on their own screen.
 - **Save files:** no save data is written. The mod reads existing shipped counts and adds a purely visual overlay.
+- **Multiplayer / split-screen:** untested.
 - **Android:** untested.
 
 ---
