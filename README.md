@@ -1,14 +1,14 @@
 # Polyculture Tracker
 
-A [SMAPI](https://smapi.io) mod for Stardew Valley that highlights crops in the **Collections → Shipped** tab so you can track progress toward the **Polyculture** achievement without memorising what you have and haven't shipped enough of.
+A [SMAPI](https://smapi.io) mod for Stardew Valley that highlights the **28 specific crops** that count toward the **Polyculture** achievement in the Collections → Shipped tab.
 
-The achievement requires shipping at least **15 of every eligible crop**. This mod shows you, at a glance, which ones you've reached the threshold for and which ones are still in progress.
+The achievement requires shipping at least **15 of each of those 28 crops** — not every item in the tab. This mod shows you, at a glance, which of those crops you've reached the threshold for and which ones are still in progress.
 
 ---
 
 ## What it does
 
-Every item in the Shipped tab gets a small visual indicator based on how many you've shipped:
+Each of the 28 Polyculture crops gets a small visual indicator based on how many you've shipped. Other items in the tab (fish, artisan goods, forage, etc.) are not affected.
 
 | State | Meaning |
 |---|---|

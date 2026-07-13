@@ -1,6 +1,7 @@
 // ModEntry.cs
-// Highlights crops in the Collections → Shipped tab based on Polyculture progress.
-// The Polyculture achievement requires shipping at least 15 of every eligible crop.
+// Highlights the 28 specific crops that count toward the Polyculture achievement
+// in the Collections → Shipped tab. The achievement requires shipping at least 15
+// of each of those crops — not every item in the tab.
 //
 // ── DRAW ORDER PROBLEM ──────────────────────────────────────────────────────────
 // MonoGame's SpriteBatch has no z-index; draw call order determines what appears
@@ -39,6 +40,7 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using StardewValley.GameData.Objects;
 using StardewValley.Menus;
 
 namespace PolycultureTracker;
@@ -63,6 +65,26 @@ public class ModEntry : Mod
     // repeated string-based lookup.
     private static readonly FieldInfo? _hoverTextField =
         typeof(CollectionsPage).GetField("hoverText", BindingFlags.NonPublic | BindingFlags.Instance);
+
+    // The exactly 28 crop names that count toward the Polyculture achievement.
+    // We match these against Data/Objects at startup to get their item IDs, so the
+    // set works correctly regardless of the internal numeric IDs assigned by the game.
+    private static readonly HashSet<string> PolycultureCropNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        // Spring
+        "Cauliflower", "Coffee Bean", "Garlic", "Green Bean", "Kale",
+        "Parsnip", "Potato", "Rhubarb", "Strawberry",
+        // Summer
+        "Blueberry", "Corn", "Hops", "Hot Pepper", "Melon",
+        "Radish", "Red Cabbage", "Starfruit", "Tomato", "Wheat",
+        // Fall
+        "Amaranth", "Artichoke", "Beet", "Bok Choy", "Cranberries",
+        "Eggplant", "Grape", "Pumpkin", "Yam",
+    };
+
+    // Item IDs (unqualified string IDs matching keys in basicShipped) for the 28
+    // Polyculture crops. Populated once in OnGameLaunched from the game's object data.
+    private readonly HashSet<string> _polycultureIds = new();
 
     // Maps (texture, sourceRect) → list of sprite-local pixel positions that lie
     // just outside the sprite's opaque silhouette. Built once per unique sprite on
@@ -189,6 +211,16 @@ public class ModEntry : Mod
                     new Rectangle((int)pos.X, (int)pos.Y, 200, 28),
                     new Color(_previewIncompleteR, _previewIncompleteG, _previewIncompleteB));
             });
+
+        // Build the item-ID set for the 28 Polyculture crops by matching their
+        // display names against Data/Objects. Using names instead of hardcoded IDs
+        // is safer because SV's internal IDs can differ between platforms/versions.
+        var objectData = Helper.GameContent.Load<Dictionary<string, ObjectData>>("Data/Objects");
+        foreach (var (id, data) in objectData)
+            if (PolycultureCropNames.Contains(data.Name))
+                _polycultureIds.Add(id);
+
+        Monitor.Log($"Tracking {_polycultureIds.Count}/28 Polyculture crop IDs.", LogLevel.Debug);
     }
 
     // ── MENU GUARD ──────────────────────────────────────────────────────────────
@@ -245,8 +277,9 @@ public class ModEntry : Mod
         foreach (var component in pages[page.currentPage])
         {
             var itemId = component.name.Split(' ')[0];
+            if (!_polycultureIds.Contains(itemId)) continue; // not one of the 28 — no indicator
             shipped.TryGetValue(itemId, out int count);
-            if (count <= 0) continue; // undiscovered — game draws the shadow sprite; we skip it
+            if (count <= 0) continue; // not yet shipped — game draws the shadow sprite; we skip it
 
             // Items under the estimated popup stay visible so the game draws them
             // under the popup at the correct layer.
